@@ -1,0 +1,60 @@
+--[[ Fly Hack + Auto Teleport Script ]]
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+
+-- Basic fly using BodyVelocity and BodyGyro
+local speed = 50
+local flying = true
+
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local rootPart = character:WaitForChild("HumanoidRootPart")
+
+local bodyGyro = Instance.new("BodyGyro")
+bodyGyro.P = 9e4
+bodyGyro.maxTorque = Vector3.new(9e9, 9e9, 9e9)
+bodyGyro.CFrame = rootPart.CFrame
+bodyGyro.Parent = rootPart
+
+local bodyVelocity = Instance.new("BodyVelocity")
+bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+bodyVelocity.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+bodyVelocity.Parent = rootPart
+
+UserInputService.InputBegan:Connect(function(input)
+    if input.KeyCode == Enum.KeyCode.W then
+        bodyVelocity.Velocity = rootPart.CFrame.lookVector * speed
+    elseif input.KeyCode == Enum.KeyCode.S then
+        bodyVelocity.Velocity = -rootPart.CFrame.lookVector * speed
+    elseif input.KeyCode == Enum.KeyCode.Space then
+        bodyVelocity.Velocity = Vector3.new(0, speed, 0)
+    elseif input.KeyCode == Enum.KeyCode.LeftControl then
+        bodyVelocity.Velocity = Vector3.new(0, -speed, 0)
+    end
+end)
+
+UserInputService.InputEnded:Connect(function()
+    bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+end)
+
+-- Auto teleport around the map
+local positions = {
+    Vector3.new(100, 50, 100),
+    Vector3.new(200, 60, 300),
+    Vector3.new(400, 55, 500),
+    Vector3.new(300, 70, 200),
+}
+
+-- Save original position
+local originalPosition = rootPart.CFrame
+
+task.spawn(function()
+    for _, pos in ipairs(positions) do
+        task.wait(1.5)
+        rootPart.CFrame = CFrame.new(pos)
+    end
+    task.wait(10)
+    rootPart.CFrame = originalPosition
+end)
